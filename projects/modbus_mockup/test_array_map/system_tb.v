@@ -20,7 +20,7 @@ module general_tb;
         // reg_map[4:2] = {0xFFEE, 0xDDCC, 0xBBAA}
         // out of bounds, expect error flag
         wcs(512'h01100002000306BBAADDCCFFEE7FF6, 15);
-        ecs(512'h0190000200032016, 8);
+        ecs(512'h019002CDC1, 5);
 
         // Read reg_map[3]
         wcs(512'h010300030001740A, 8);
@@ -29,7 +29,7 @@ module general_tb;
         // Read reg_map[4]
         // out of bounds, expect error flag
         wcs(512'h010300040001C5CB, 8);
-        ecs(512'h0183004130, 5);
+        ecs(512'h018302C0F1, 5);
 
         // Read reg_map[3:0]
         wcs(512'h0103000000044409, 8);
@@ -38,7 +38,7 @@ module general_tb;
         // Read reg_map[4:0]
         // out of bounds, expect error flag
         wcs(512'h01030000000585C9, 8);
-        ecs(512'h0183004130, 5);
+        ecs(512'h018302C0F1, 5);
 
         repeat(5) cd();
 

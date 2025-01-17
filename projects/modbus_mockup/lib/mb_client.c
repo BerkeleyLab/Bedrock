@@ -153,6 +153,29 @@ void sendModbusFrame(uint8_t *buffer, uint16_t len, uint8_t functionCode, bool a
         print_str("\n");
 }
 
+void sendModbusException(uint8_t functionCode, uint8_t exceptionCode) {
+    if (gDebugOutputFlags & DEBOUT_MODBUS)
+        print_str("   ! ");
+
+    resetRunnningCRC();
+    SET_DE_TIMEOUT(0);
+    SET_DE(1);
+    delayCycles(MODBUS_TIMEOUT_CYCLES_TX);
+
+    putCRC(MODBUS_CLIENT_ADDRESS);
+    putCRC(functionCode | MODBUS_EXCEPTION);
+    putCRC(exceptionCode);
+    modbusPutC(gRunningCrc & 0xFF);// Add CRC low byte
+    modbusPutC(gRunningCrc >> 8);  // Add CRC high byte
+
+    // Auto-reset DE some time after transmission is finished
+    SET_DE_TIMEOUT(MODBUS_TIMEOUT_CYCLES_TX);
+
+    if (gDebugOutputFlags & DEBOUT_MODBUS)
+        print_str("\n");
+    return;
+}
+
 // Send out 16 bit word buffer as valid modbus frame. Stupid big-endian modbus
 void sendModbusFrame16(uint16_t *buffer, uint16_t len, uint8_t functionCode, bool addByteCnt)
 {

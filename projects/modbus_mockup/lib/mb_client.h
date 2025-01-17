@@ -87,6 +87,8 @@ void sendModbusFrame(uint8_t *buffer, uint16_t len, uint8_t functionCode, bool a
 // Send out the payload in 16 bit *buffer as a valid modbus frame
 void sendModbusFrame16(uint16_t *buffer, uint16_t len, uint8_t functionCode, bool addByteCnt);
 
+// Send an exception in response to function code functionCode with exception code exceptionCode
+void sendModbusException(uint8_t functionCode, uint8_t exceptionCode);
 // --------------------------------------------------------
 //  Internal stuff (shared with mb_reg_map.c)
 // --------------------------------------------------------
@@ -127,6 +129,15 @@ uint32_t extractUintLE( uint8_t *buffer, uint8_t len );
 
 // Modbus exception code. To be ORed with the received function code
 #define MODBUS_EXCEPTION                 0x80
+
+// Modbus exception codes
+#define MODBUS_EXCEPTION_ILLEGAL_FUNCTION  0x01
+#define MODBUS_EXCEPTION_ILLEGAL_ADDRESS   0x02
+#define MODBUS_EXCEPTION_ILLEGAL_VALUE     0x03
+#define MODBUS_EXCEPTION_DEVICE_FAILURE    0x04
+#define MODBUS_EXCEPTION_ACKNOWLEDGE       0x05
+#define MODBUS_EXCEPTION_DEVICE_BUSY       0x06
+#define MODBUS_EXCEPTION_MEMORY_PARITY_ERR 0x08
 
 // Minimum time between Modbus frames [CPU_CLK_CYCLES]
 #define MODBUS_TIMEOUT_CYCLES_TX (MODBUS_TIMEOUT_CHARS_TX * F_CLK / MODBUS_BAUDRATE)
