@@ -61,6 +61,9 @@ wire clk1x_clk, clk2x_clk, lb4_clk;
 // newad-force clk1x domain
 (* external, cd="clk1x" *) reg [7:0] tag_now = 0;  // top-level
 
+wire [31:0] clk1x_data;
+wire [23:0] clk1x_addr;
+wire clk1x_write;
 `AUTOMATIC_decode
 
 wire buf_trig_out;  // sourced later by digitizer_dsp
@@ -113,9 +116,6 @@ assign trig_ext = 0;
 
 // clk1x for ADC-related registers including sel4v controller
 assign clk1x_clk = adc_clk;
-wire [31:0] clk1x_data;
-wire [23:0] clk1x_addr;
-wire clk1x_write;
 data_xdomain #(.size(32+24)) lb_to_adc(
 	.clk_in(lb_clk), .gate_in(lb_write), .data_in({lb_addr,lb_data}),
 	.clk_out(clk1x_clk), .gate_out(clk1x_write), .data_out({clk1x_addr,clk1x_data})
