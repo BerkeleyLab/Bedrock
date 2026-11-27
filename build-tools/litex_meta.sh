@@ -2,8 +2,8 @@
 # It's a monster!
 # Definitely needs network access
 # Expect to start this in a blank directory, where you have write access
-# Probably use a python venv
-# Total disk space consumed: about 658 MB
+# Probably should use a python venv instead of --break-system-packages
+# Total disk space consumed: about 810 MB
 # How to use litex_setup_freeze_repos()?
 set -ex
 
@@ -21,10 +21,10 @@ EOT
 
 # Now that we're quite sure we have the litex_setup we want,
 # go ahead and run it.
-python3 litex_setup.py --init --update --tag 2026.08 --config standard
-cd pythondata-software-picolibc && git checkout 2026.08 && git submodule update --init --recursive && cd ..
+python3 litex_setup.py --init --update --tag 2025.08 --config standard
+cd pythondata-software-picolibc && git checkout 2025.08 && git submodule update --init --recursive && cd ..
 python3 litex_setup.py install --break-system-packages
 git clone https://github.com/litex-hub/pythondata-cpu-picorv32.git
-cd pythondata-cpu-picorv32 && git checkout 2026.08 && PYTHONPATH=. pip3 install --no-build-isolation --break-system-packages -e . && cd ..
+cd pythondata-cpu-picorv32 && git checkout 2025.08 && PYTHONPATH=. pip3 install --no-build-isolation --break-system-packages -e . && cd ..
 
 echo "DONE"
