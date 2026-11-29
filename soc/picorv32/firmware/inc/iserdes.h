@@ -8,6 +8,7 @@
 #define BYTE_LANE_MUX      0
 #define BYTE_IDELAY_CNT    1
 #define BYTE_ISERDES_DQ    2
+#define BYTE_SNAP_CNT      3
 #define BIT_ISERDES_RESET  16
 #define BIT_BITSLIP        17
 
@@ -19,9 +20,8 @@ inline uint8_t iserdes_get_idelay(uint32_t base) {
     return GET_REG8(base + BYTE_IDELAY_CNT);
 }
 
-inline uint8_t iserdes_get_dq(uint32_t base) {
-    return GET_REG8(base + BYTE_ISERDES_DQ);
-}
+// the selected lane's word, read after the next two snapshots (iserdes.c)
+uint8_t iserdes_get_dq(uint32_t base);
 
 inline void iserdes_set_idelay(uint32_t base, uint8_t cnt) {
     SET_REG8(base + BYTE_IDELAY_CNT, cnt);

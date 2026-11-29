@@ -35,16 +35,34 @@ wire [ 4:0]     del_mon[DW-1:0];
 // Binary decoder to provide an individual strobe signal to each iserdes
 wire [DW-1:0]   iserdes_reset_cmd = sfRegsWrt[16] << del_mux;
 wire [DW-1:0]   bitslip_cmd       = sfRegsWrt[17] << del_mux;
+
+// iserdesq readback: a snapshot of every lane's word, taken in clk_div every
+// 16 cycles and crossed to clk whole (data_xdomain), so a lane's word is never
+// torn, whatever the data. snap_n counts the snapshots in clk; firmware waits
+// for it to advance by 2 before reading dq, so that the word read was taken
+// after a delay or bitslip it has just written (iserdes_get_dq()).
+// data_xdomain needs clk faster than twice the snapshot rate, clk_div / 16.
+reg  [ 3:0]     snap_div = 0;
+always @(posedge clk_div) snap_div <= snap_div + 1;
+wire [8*DW-1:0] dat_snap;
+wire            snap_stb;
+data_xdomain #(.size(8*DW)) dat_mon_x (
+    .clk_in   (clk_div),
+    .gate_in  (&snap_div),
+    .data_in  (dout),
+    .clk_out  (clk),
+    .gate_out (snap_stb),
+    .data_out (dat_snap)
+);
+reg  [ 7:0]     snap_n = 0;
+always @(posedge clk) if (snap_stb) snap_n <= snap_n + 1;
+
 // Many to one multiplexer for iserdesq readback
-reg  [ 7:0]     dat_mon[DW-1:0];
-
-integer k=0;
-initial for (k=0;k<DW;k=k+1) dat_mon[k]=8'h0;
-
+wire [ 7:0]     dat_mon[DW-1:0];
 wire [7:0] dat_mon_mux = dat_mon[del_mux];
 wire [4:0] del_mon_mux = del_mon[del_mux];
 
-assign sfRegsInp = { 8'h0, dat_mon_mux, 3'h0, del_mon_mux, del_mux };
+assign sfRegsInp = { snap_n, dat_mon_mux, 3'h0, del_mon_mux, del_mux };
 
 sfr_pack #(
     .BASE_ADDR      ( BASE_ADDR      ),
@@ -149,10 +167,7 @@ generate for (ix=0; ix < DW; ix=ix+1) begin: in_cell
         assign bitwise_out[DW*jx+ix] = dq[jx];
     end
 
-    // XXX cross domains, data has to be a static training pattern
-    always @(posedge clk) begin
-       dat_mon[ix] <= rst ? 8'h0 : dq;
-    end
+    assign dat_mon[ix] = dat_snap[8*ix+:8];
 
 end endgenerate
 
