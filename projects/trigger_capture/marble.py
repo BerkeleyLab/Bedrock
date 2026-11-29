@@ -10,6 +10,7 @@ from litex.tools.litex_sim import SimConfig
 from litex.soc.integration.builder import Builder, builder_argdict, builder_args
 from litex.soc.integration.soc_core import soc_core_args, soc_core_argdict
 from litex.soc.integration.common import get_mem_data
+from litex.soc.integration.soc import SoCRegion
 from litex.soc.interconnect import wishbone
 
 # from litex.soc.cores.bitbang import I2CMaster
@@ -37,8 +38,8 @@ class SDRAMLoopbackSoC(BaseSoC):
     def add_zest(self):
         self.platform.add_extension(zest_pads)
         bus = wishbone.Interface()
-        self.add_memory_region("zest", self.mem_map["zest"], 0x1000000)
-        self.add_wb_slave(self.mem_map["zest"], bus)
+        zest_region = self.bus.add_region("zest", SoCRegion(origin=self.mem_map["zest"], size=0x1000000))
+        self.bus.add_slave(name="zest", slave=bus, region=zest_region)
 
         self.submodules.zest = Zest(self.platform, bus, 0x8)
 
@@ -91,7 +92,7 @@ class SDRAMLoopbackSoC(BaseSoC):
         self.submodules.udp_core = LiteEthUDPIPCore(self.ethphy, 0x12345678abcd,
                                                     convert_ip(ip),
                                                     clk_freq=self.sys_clk_freq)
-        self.add_csr("udp_core")
+        self.csr.add("udp_core")
         self.udp_port = udp_port = self.udp_core.udp.crossbar.get_port(4321, 8)
 
         ddr_wr_port, ddr_rd_port = self.sdram.crossbar.get_port("write"), self.sdram.crossbar.get_port("read")
@@ -116,7 +117,7 @@ class SDRAMLoopbackSoC(BaseSoC):
             self.adc_source = adc_source = adcs.source
 
         self.submodules.data_pipe = DataPipe(ddr_wr_port, ddr_rd_port, udp_port, adc_source, adc_dw)
-        self.add_csr("data_pipe")
+        self.csr.add("data_pipe")
 
         self.init_rom("rom", contents=get_mem_data("firmware/app.bin", endianness="little"))
         self.add_constant("ROM_BOOT_ADDRESS", 0x20000000)
@@ -186,7 +187,7 @@ class SDRAMDevSoC(SDRAMLoopbackSoC):
         ]
         self.submodules.analyzer = LiteScopeAnalyzer(analyzer_signals, 1024,
                                                      csr_csv="analyzer.csv")
-        self.add_csr("analyzer")
+        self.csr.add("analyzer")
 
 
 # Build --------------------------------------------------------------------------------------------

@@ -167,7 +167,7 @@ class BaseSoC(SoCCore):
         # System I2C (behind multiplexer) ----------------------------------------------------------
         i2c_pads = platform.request('i2c_fpga')
         self.submodules.i2c = I2CMaster(i2c_pads)
-        self.add_csr("i2c")
+        self.csr.add("i2c")
 
         # Leds -------------------------------------------------------------------------------------
         if with_led_chaser:
