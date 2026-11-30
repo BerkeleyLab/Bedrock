@@ -11,6 +11,7 @@ vpath system.v $(KC705_DIR)
 SRC_V += picorv32.v system.v uart_pack.v uart_rx.v uart_tx.v mpack.v munpack.v
 SRC_V += memory_pack.v memory2_pack.v pico_pack.v
 SRC_V += pb_debouncer.v sfr_pack.v gpio_pack.v gpioz_pack.v
+SRC_V += reg_tech_cdc.v  # gpio_pack's input synchronizers
 
 OBJS =  system.o print.o i2c_soft.o timer.o lcd.o startup.o
 
