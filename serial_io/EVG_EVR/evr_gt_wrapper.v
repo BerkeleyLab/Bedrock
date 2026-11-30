@@ -39,9 +39,24 @@ module evr_gt_wrapper #(
     // see page 12 of the [EVG MRF document](http://www.mrf.fi/dmdocuments/EVG-TREF-004.pdf)
     wire error_seen = (rxnotintable_out != 0) || (rxdisperr_out != 0);
 
+    // Registered in rx_usrclk before the synchronizers, so that a glitch of
+    // the decode above is never sampled: a false error_seen resets the
+    // receiver (evr_reset_fsm). error_seen is held for 3 rx_usrclk cycles,
+    // longer than a sys_clk period, so that sys_clk sees every error; the
+    // hold is registered too, as an OR in front of the synchronizer could
+    // glitch. comma_seen is counted (COMMAS_NEEDED), and a missed one costs
+    // nothing.
+    reg comma_seen_r=0, error_seen_hold=0;
+    reg [1:0] error_seen_sr=0;
+    always @(posedge rx_usrclk) begin
+        comma_seen_r    <= comma_seen[0];
+        error_seen_sr   <= {error_seen_sr[0], error_seen};
+        error_seen_hold <= error_seen | (|error_seen_sr);
+    end
+
     (*mark_debug=DEBUG*) wire error_seen_sys, comma_seen_sys;
-    reg_tech_cdc error_seen_x (.I(error_seen), .C(sys_clk), .O(error_seen_sys));
-    reg_tech_cdc comma_seen_x (.I(comma_seen[0]), .C(sys_clk), .O(comma_seen_sys));
+    reg_tech_cdc error_seen_x (.I(error_seen_hold), .C(sys_clk), .O(error_seen_sys));
+    reg_tech_cdc comma_seen_x (.I(comma_seen_r), .C(sys_clk), .O(comma_seen_sys));
 
     (*mark_debug=DEBUG*) wire soft_reset_all, rx_fsm_reset_out;
     // sys_clk domain
