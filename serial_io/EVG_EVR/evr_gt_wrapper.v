@@ -432,8 +432,15 @@ module gt_wrapper #(
             // fake rx fsm reset mockup to simulate gty rx start up time
             reg [7:0] fake_fsm_cnt=8'd32;
             reg fake_fsm_active=0;
-            assign rx_reset_done_sys = fake_fsm_cnt >= 8'd32;
+            // reset done: a sys_clk register, crossed into rx_usrclk to gate
+            // the receive data, as a real GT's data and reset-done are both
+            // in its receive clock (the data was a function of sys_clk flops)
+            reg fake_done=1'b1;
+            assign rx_reset_done_sys = fake_done;
+            wire fake_done_rx;
+            reg_tech_cdc fake_done_x (.I(fake_done), .C(rx_usrclk), .O(fake_done_rx));
             always @(posedge sys_clk) begin
+                fake_done <= fake_fsm_cnt >= 8'd32;
                 if (rx_reset_done_sys) fake_fsm_active <= 1'b0;
                 if (soft_reset) begin
                     fake_fsm_active <= 1'b1;
@@ -444,7 +451,7 @@ module gt_wrapper #(
             end
             assign rxnotintable_out = 2'b0;
             assign rxdisperr_out = 2'b0;
-            assign rxdata_out = rx_reset_done_sys ? {8'h0, 8'hBC} : 0;
+            assign rxdata_out = fake_done_rx ? {8'h0, 8'hBC} : 0;
             assign rxcharisk_out = 2'b01;
             assign cplllocked_sys = 1'b1;
         end
