@@ -546,6 +546,5 @@ bool init_marble(marble_init_t *init_data)
     printf("==== ADN4600 init ====  : %s.\n", p?"PASS":"FAIL");
 
     pass &= get_marble_info(&marble);
-    print_marble_status();
     return pass;
 }

@@ -285,7 +285,8 @@ void marble_info_reset(void);
 /**
  * Initialize Marble board by programming i2c devices
  * including pca9555 and clock settings;
- * Poll all device information into marble_dev;
+ * Poll all device information into marble_dev, without printing it
+ * (call print_marble_status() for that);
  * @param init_data pointer to marble_init_t structure
  */
 bool init_marble(marble_init_t *init_data);
