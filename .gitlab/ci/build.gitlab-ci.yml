@@ -85,10 +85,10 @@ build_trixie:
   needs:
     - job: check_rebuild
       optional: true
-      parallel:
-        matrix:
-          - IMAGE_VARIANT: trixie
+#      parallel:
+#        matrix:
+#          - IMAGE_VARIANT: trixie
     - job: check_exists
-      parallel:
-        matrix:
-          - IMAGE_VARIANT: trixie
+#      parallel:
+#        matrix:
+#          - IMAGE_VARIANT: trixie
