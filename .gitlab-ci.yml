@@ -28,9 +28,10 @@ image: $DEFAULT_IMAGE:$CI_COMMIT_REF_NAME
   variables:
     IMAGE: ${CI_REGISTRY}/${IMAGE_BASE}_${IMAGE_VARIANT}
     DOCKERFILE: Dockerfile.${IMAGE_BASE}_${IMAGE_VARIANT}
-  parallel:
-    matrix:
-      - !reference [.build-images, parallel]
+# comment this out until forky is added, to keep it clean
+#  parallel:
+#    matrix:
+#      - !reference [.build-images, parallel]
 
 include:
   - local: .gitlab/ci/badger.gitlab-ci.yml
