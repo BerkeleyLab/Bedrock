@@ -38,9 +38,11 @@
 # Print some system status and tool versions
 # When run with -e, will cause early failure if something is missing
 uname -s -r
-gcc --version
+bash --version
+cc --version
 python3 --version
 python3 -c 'import numpy; print("numpy found", numpy.__version__)'
+python3 -c 'import scipy; print("scipy found", scipy.__version__)'
 python3 -c 'import cocotb; print("cocotb found", cocotb.__version__)'
 python3 -c 'import cocotb_bus; print("cocotb_bus found", cocotb_bus.__version__)'
 # version info in leep 1.0.2 is too crazy to use here
@@ -57,6 +59,8 @@ fi
 
 # Don't want any graphics coming out of this by accident
 unset DISPLAY
+# Try to sweet-talk matplotlib into not crashing in this no-display case
+export MPLBACKEND=Agg
 
 # The following tests are listed in the (alphabetical) order that they
 # appear on a gitlab pipeline status page
