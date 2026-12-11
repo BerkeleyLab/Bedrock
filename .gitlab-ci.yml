@@ -9,7 +9,7 @@ variables:
   XILINX_VIVADO: /non-free/Xilinx/Vivado/2020.2
   CI_REGISTRY: mohs.dhcp.lbl.gov
   IMAGE_BASE: bedrock_testing_base
-  IMAGE_VARIANT: bookworm
+  IMAGE_VARIANT: trixie
   DEFAULT_IMAGE: ${CI_REGISTRY}/${IMAGE_BASE}_${IMAGE_VARIANT}
   DOCKER_HOST: tcp://docker:2375/
   DOCKER_DRIVER: overlay2
@@ -18,9 +18,10 @@ variables:
 # default image if no other specified
 image: $DEFAULT_IMAGE:$CI_COMMIT_REF_NAME
 
+# keep this infrastructure to support forky when ready
 .build-images:
   parallel:
-    IMAGE_VARIANT: [bookworm, trixie]
+    IMAGE_VARIANT: [trixie]
 
 # build matrix for docker image generation
 .build-matrix:

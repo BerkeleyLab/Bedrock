@@ -77,23 +77,6 @@ check_exists:
     docker push $IMAGE:$CI_PROJECT_NAME-$CI_COMMIT_SHORT_SHA
     docker push $IMAGE:latest
 
-
-build_bookworm:
-  extends: .build
-  variables:
-    IMAGE_VARIANT: bookworm
-    IMAGE: ${CI_REGISTRY}/${IMAGE_BASE}_${IMAGE_VARIANT}
-  needs:
-    - job: check_rebuild
-      optional: true
-      parallel:
-        matrix:
-          - IMAGE_VARIANT: bookworm
-    - job: check_exists
-      parallel:
-        matrix:
-          - IMAGE_VARIANT: bookworm
-
 build_trixie:
   extends: .build
   variables:
