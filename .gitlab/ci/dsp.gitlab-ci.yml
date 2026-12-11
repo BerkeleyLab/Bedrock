@@ -47,3 +47,14 @@ chirp_test:
   stage: test
   script:
     - make && make checks
+
+cocotb_test:
+  # includes all cocotb testbenches in dsp
+  extends: .build-matrix
+  image: $IMAGE
+  before_script:
+    - cd dsp
+  stage: test
+  script:
+    - make TESTBENCH=cic_simple_s_tb -f Makefile_cocotb
+    - make TESTBENCH=dds_tb -f Makefile_cocotb

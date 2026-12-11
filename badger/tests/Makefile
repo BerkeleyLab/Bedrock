@@ -58,12 +58,15 @@ vpath %.v $(DSP_DIR) $(HOMELESS_DIR) $(SERIAL_IO_DIR)
 vpath %.eps ..
 
 all: crc_selfcheck_check derive_check crc8e_guts_check udp_port_cam_check
-all: scanner_check hack_icmp_cksum_check rtefi_pipe_check hw_test_tb
+all: scanner_check hack_icmp_cksum_check rtefi_pipe_check
 all: hello_check speed_test_check mem_gateway_check spi_flash_check
-all: Vrtefi_blob Vhw_test Vmem_gateway_check Vcluster udprtx
+all: Vmem_gateway_check Vcluster udprtx
 all: test_tx_check precog_check mac_subset_check
 all: sp605_gmii_test_tb kc705_gmii_test_tb ac701_rgmii_test_tb badge_trace_tb
-all: rtefi_live lb_timing_demo.vcd cluster_run_check
+all: lb_timing_demo.vcd cluster_run_check
+# the following tests depend on the semi-portable tap_alloc C module
+all: hw_test_tb Vrtefi_blob Vhw_test rtefi_live
+# the following needs xvfb-run and gtkwave
 # all: lb_timing_demo.pdf
 
 # Packet Badger synthesizable code
@@ -269,6 +272,14 @@ marblem_rgmii_test.d: $(SYNTH_SOURCE_MARBLEM) marble/marblem_rgmii.xdc
 marblem_rgmii_vtest.bit: marblem_rgmii_test.tcl marblem_rgmii_test.d badger.tcl $(SYNTH_SOURCE_MARBLEM) marble/marblem_rgmii.xdc
 	$(SYNTH_VIVADO) $<
 	mv _xilinx/marblem_rgmii_test.runs/impl_1/rgmii_hw_test.bit $@
+
+# =====
+SYNTH_SOURCE_OBSIDIAN = rgmii_hw_test.v gmii_to_rgmii.v $(HW_TEST_V) marble/gmii_clock_handle.v $(FPGA_FAMILY_DIR)/xilinx/xilinx7_clocks.v
+obsidian_rgmii_test.d: $(SYNTH_SOURCE_OBSIDIAN) obsidian/obsidian_rgmii.xdc
+	echo $^ | tr ' ' '\n' > $@
+obsidian_rgmii_vtest.bit: obsidian_rgmii_test.tcl obsidian_rgmii_test.d badger.tcl $(SYNTH_SOURCE_OBSIDIAN) obsidian/obsidian_rgmii.xdc
+	$(SYNTH_VIVADO) $<
+	mv _xilinx/obsidian_rgmii_test.runs/impl_1/rgmii_hw_test.bit $@
 
 # =====
 # On-line test using Icarus and Linux's tun/tap feature
