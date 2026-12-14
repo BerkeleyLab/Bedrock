@@ -15,6 +15,7 @@ SRC_V += picorv32.v system.v uart_rx.v uart_tx.v mpack.v munpack.v
 SRC_V += memory_pack.v memory2_pack.v pico_pack.v
 SRC_V += stream_fifo.v shortfifo.v fifo.v uart_fifo_pack.v uart_stream.v
 SRC_V += sfr_pack.v gpio_pack.v gpioz_pack.v spimemio.v spimemio_pack.v
+SRC_V += reg_tech_cdc.v  # gpio_pack's input synchronizers
 SRC_V += pb_debouncer.v sram_pack.v sram2_pack.v
 
 OBJS += system.o print.o timer.o test.o startup_irq.o donut.o

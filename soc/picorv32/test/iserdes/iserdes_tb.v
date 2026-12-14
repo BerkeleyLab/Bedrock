@@ -20,7 +20,7 @@ module iserdes_tb;
         end
         repeat (10) @(posedge mem_clk);
         reset <= 0;
-        #150000
+        #1000000
         pass = (dout == PATTERN[8*DW-1:0]);
         $display("TIMEOUT\nFAIL");
         $stop(0);

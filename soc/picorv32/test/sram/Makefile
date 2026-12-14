@@ -7,6 +7,7 @@ vpath system.v ..
 SRC_V += memory2_pack.v mpack.v munpack.v picorv32.v pico_pack.v
 SRC_V += uart_pack.v uart_rx.v uart_tx.v sram_pack.v sram2_pack.v
 SRC_V += system.v sfr_pack.v gpio_pack.v gpioz_pack.v
+SRC_V += reg_tech_cdc.v  # gpio_pack's input synchronizers
 
 TARGET = sram
 BLOCK_RAM_SIZE = 512
