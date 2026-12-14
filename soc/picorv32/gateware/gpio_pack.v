@@ -45,7 +45,11 @@ assign gpio_oe  = sfRegsOut[GPIO_OE_REG *32+:32];
 // allow gpio_out and gpio_oe to be read back
 assign sfRegsIn[GPIO_OUT_REG*32+:32] = sfRegsOut[GPIO_OUT_REG*32+:32];
 assign sfRegsIn[GPIO_OE_REG *32+:32] = sfRegsOut[GPIO_OE_REG *32+:32];
+// gpio_in is asynchronous to clk (pins, or signals from other clock
+// domains): two ASYNC_REG stages per bit before it is readable
+wire [31:0] gpio_in_clk;
+reg_tech_cdc gpio_in_x [31:0] (.I(gpio_in), .C(clk), .O(gpio_in_clk));
 // allow gpio_in to be read
-assign sfRegsIn[GPIO_IN_REG *32+:32] = gpio_in;
+assign sfRegsIn[GPIO_IN_REG *32+:32] = gpio_in_clk;
 
 endmodule
