@@ -60,7 +60,7 @@ k7_s6 bmb7_U7(
 );
 `endif
 
-
+wire lb_clk;
 wire J4_pout;
 wire J28_pout;
 assign J4_pout = bus_bmb7_J4[0];
@@ -95,7 +95,7 @@ always @(posedge lb_clk) begin
 end
 `endif
 
-wire lb_clk = bmb7_U7_clkout;
+assign lb_clk = bmb7_U7_clkout;
 
 // Generate localbus based on link to Spartan
 wire [23:0] lb_addr;

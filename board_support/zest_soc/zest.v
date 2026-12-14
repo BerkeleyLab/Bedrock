@@ -3,13 +3,10 @@ module zest #(
     parameter DSP_FREQ_MHZ = 119.0,
     parameter FCNT_WIDTH = 16,  // to speed up simulation. 125M / 2**16 = 1.9kHz update rate.
     parameter PH_DIFF_DW = 13,
-    parameter real DAC_INTERP_COEFF_R = 1.0,
-    parameter TRANSPARENT_DAC = 0,
     localparam integer  N_ADC = 2,
     localparam integer  N_CH = N_ADC*4,
     localparam real     CLKIN_PERIOD = 1000.0 / DSP_FREQ_MHZ / 2,    // ns
-    localparam integer  PH_DIFF_ADV = DSP_FREQ_MHZ / 200.0 * (2**PH_DIFF_DW),
-    localparam [14:0]  DAC_INTERP_COEFF = DAC_INTERP_COEFF_R / 2 * (2**14)
+    localparam integer  PH_DIFF_ADV = DSP_FREQ_MHZ / 200.0 * (2**PH_DIFF_DW)
 ) (
     // Hardware pins
     // U24 74LVC8T245
@@ -66,10 +63,10 @@ module zest #(
     input               DAC_DCO_N,
 
     // Data interface
+    // dsp_clk_out domain
     output               dsp_clk_out,
-    output [N_ADC-1:0]   clk_div_out,
-    output [N_CH-1:0]    adc_out_clk,
     output [16*N_CH-1:0] adc_out_data,
+    // dac_clk_out domain
     output               dac_clk_out,
     input  [13:0]        dac_in_data_i,
     input  [13:0]        dac_in_data_q,
@@ -340,6 +337,7 @@ generate for (ix=0; ix<N_ADC; ix=ix+1) begin: ic_map
 end endgenerate
 
 wire [15:0] adc_out [N_CH-1:0];
+wire [15:0] adc_out_dsp [N_CH-1:0];
 genvar ch;
 generate for (ch=0; ch<N_CH; ch=ch+1) begin: ch_map
     assign in_n[ch] = {ADC_D1_P[ch], ADC_D0_P[ch]};  // inverted due to hardware
@@ -365,20 +363,23 @@ generate for (ch=0; ch<N_CH; ch=ch+1) begin: ch_map
         .mem_packed_fwd ( mem_packed_fwd ),
         .mem_packed_ret ( mem_packed_rets[ch] )
     );
+    // latch to dsp_clk domain
+    reg_tech_cdc rtc[15:0] (
+        .C(dsp_clk_out),
+        .I(adc_out[ch][15:0]),
+        .O(adc_out_dsp[ch][15:0])
+    );
     // assign adc_out_data[16*ch+:16] = adc_out[ch]; // inverted by 0x14=0x7
 end endgenerate
     // Remap to SMA order
-    assign adc_out_data[16*7+:16] = adc_out[4]; // J11 to ADC1 A
-    assign adc_out_data[16*6+:16] = adc_out[5]; // J10 to ADC1 B
-    assign adc_out_data[16*5+:16] = adc_out[6]; //  J9 to ADC1 C
-    assign adc_out_data[16*4+:16] = adc_out[7]; //  J8 to ADC1 D
-    assign adc_out_data[16*3+:16] = adc_out[0]; //  J7 to ADC0 A
-    assign adc_out_data[16*2+:16] = adc_out[1]; //  J6 to ADC0 B
-    assign adc_out_data[16*1+:16] = adc_out[2]; //  J5 to ADC0 C
-    assign adc_out_data[16*0+:16] = adc_out[3]; //  J4 to ADC0 D
-
-assign adc_out_clk = clk_div_data;
-assign clk_div_out = clk_div;
+    assign adc_out_data[16*7+:16] = adc_out_dsp[4]; // J11 to ADC1 A
+    assign adc_out_data[16*6+:16] = adc_out_dsp[5]; // J10 to ADC1 B
+    assign adc_out_data[16*5+:16] = adc_out_dsp[6]; //  J9 to ADC1 C
+    assign adc_out_data[16*4+:16] = adc_out_dsp[7]; //  J8 to ADC1 D
+    assign adc_out_data[16*3+:16] = adc_out_dsp[0]; //  J7 to ADC0 A
+    assign adc_out_data[16*2+:16] = adc_out_dsp[1]; //  J6 to ADC0 B
+    assign adc_out_data[16*1+:16] = adc_out_dsp[2]; //  J5 to ADC0 C
+    assign adc_out_data[16*0+:16] = adc_out_dsp[3]; //  J4 to ADC0 D
 
 wfm_pack #(
     .BASE_ADDR      ( BASE_ADDR ),
@@ -426,25 +427,6 @@ freq_count #(
 
 assign dac_clk_out = dac_dco_clk;
 
-// interpolator, crossing from dsp_clk to dac_clk domain
-wire signed [13:0] dac0_in_data;
-zest_dac_interp #(.DW(14), .transparent(TRANSPARENT_DAC)) dac_interp_a (
-    .dsp_clk        (dsp_clk_out),
-    .din            (dac_in_data_i),
-    .coeff          (DAC_INTERP_COEFF),
-    .dac_clk        (dac_clk_out),
-    .dout           (dac0_in_data)
-);
-
-wire signed [13:0] dac1_in_data;
-zest_dac_interp #(.DW(14), .transparent(TRANSPARENT_DAC)) dac_interp_b (
-    .dsp_clk        (dsp_clk_out),
-    .din            (dac_in_data_q),
-    .coeff          (DAC_INTERP_COEFF),
-    .dac_clk        (dac_clk_out),
-    .dout           (dac1_in_data)
-);
-
 // DMA to generate arbitrary waveform for DAC BIST
 wire [13:0] awg_out_data;
 wire awg_out_valid;
@@ -471,8 +453,8 @@ always @(posedge dac_clk_out) begin
 end
 
 // Mux DAC data source
-wire [13:0] dac0_in_data_mux = dac0_enable ? (dac0_src_sel ? awg_out_data1 : dac0_in_data) : 14'h0;
-wire [13:0] dac1_in_data_mux = dac1_enable ? (dac1_src_sel ? awg_out_data1 : dac1_in_data) : 14'h0;
+wire [13:0] dac0_in_data_mux = dac0_enable ? (dac0_src_sel ? awg_out_data1 : dac_in_data_i) : 14'h0;
+wire [13:0] dac1_in_data_mux = dac1_enable ? (dac1_src_sel ? awg_out_data1 : dac_in_data_q) : 14'h0;
 
 // UG471 Fig 2-19, D2 @ rising edge == dac0, match AD9781 datasheet Fig 57.
 wire [14:0] dac_oddr_buf;

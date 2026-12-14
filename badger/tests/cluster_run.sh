@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 # Needs to be run from bash, to get the job control feature used in kill command
 # Tries to be robust, but be prepared to kill leftover jobs by hand.
 PYTHON=python3
@@ -16,7 +16,6 @@ sleep 1
 
 # Note that unlike speed_check.sh teststand_ac701.sh tftp_test.sh
 # this script uses leep commands from outside the badger directory
-export PYTHONPATH=$(dirname $0):$(dirname $0)/../../projects/common
 (
 $PYTHON -m leep.cli leep://localhost:3010 gitid
 $PYTHON -m leep.cli leep://localhost:3011 gitid

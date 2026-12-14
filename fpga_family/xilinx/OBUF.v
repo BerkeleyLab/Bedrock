@@ -1,6 +1,12 @@
-module OBUF (
-	output O,
-	input I
+module OBUF #(
+    parameter integer DRIVE = 12,
+    parameter IOSTANDARD = "DEFAULT",
+    parameter SLEW = "SLOW"
+) (
+    output O,
+    input I
 );
-	buf b(O, I);
+
+buf b(O, I);
+
 endmodule

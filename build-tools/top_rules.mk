@@ -15,6 +15,7 @@ VFLAGS = ${VFLAGS_$@} -I$(AUTOGEN_DIR)
 VVP_FLAGS = ${VVP_FLAGS_$@}
 VVP = vvp$(ICARUS_SUFFIX) -N
 VERILATOR = verilator -Wall -Wno-fatal
+# VERILATOR += -Wno-PROCASSINIT
 GTKWAVE = gtkwave
 VPIEXT = vpi
 PYTHON = python3
@@ -28,6 +29,7 @@ YOSYS_JSON_OPTION = -DBUGGY_FORLOOP
 # (that flag adjusts the behavior of dpram.v; I don't think yosys for-loop
 # is actually buggy, just tediously slow, and in this case unnecessary)
 YOSYS_JSON_PRECHECK = true
+YOSYS_READ_VERILOG = read_verilog
 
 VPI_CFLAGS := $(shell $(VERILOG_VPI) --cflags)
 VPI_LDFLAGS := $(shell $(VERILOG_VPI) --ldflags)
@@ -38,7 +40,7 @@ CHECK_CLEAN = sh $(BUILD_DIR)/check_clean
 
 # Build tools
 #CC = $(BUILD_DIR)/ccd-gcc
-CC = gcc
+CC = cc
 INST = $(BUILD_DIR)/install
 COMP = $(CC) $(CF_ALL) $(CF_TGT) -o $@ -c $<
 LINK = $(CC) $(LF_ALL) $(LF_TGT) -o $@ $^ $(LL_TGT)
@@ -101,6 +103,9 @@ GIT_VERSION = $(shell git describe --abbrev=4 --dirty --always --tags)
 ifndef NO_DEFAULT_TB_RULE
 %_tb: %_tb.v
 	$(VERILOG_TB)
+
+%_tb: %_tb.sv %.sv
+	$(VERILOG_TB)
 endif
 
 %_live: %_tb.v
@@ -158,7 +163,7 @@ V%_tb: $(wildcard *.sv) $(wildcard *.v)
 %_yosys.json: %.v $(BUILD_DIR)/cdc_snitch_proc.ys
 	$(YOSYS_JSON_PRECHECK)
 	$(YOSYS) --version
-	$(YOSYS) $(YOSYS_QUIET) -p "read_verilog $(YOSYS_JSON_OPTION) $(filter %.v, $^); script $(filter %_proc.ys, $^); write_json $@"
+	$(YOSYS) $(YOSYS_QUIET) -p "$(YOSYS_READ_VERILOG) $(YOSYS_JSON_OPTION) $(filter %.v, $^); script $(filter %_proc.ys, $^); write_json $@"
 
 %_cdc.txt: $(BUILD_DIR)/cdc_snitch.py %_yosys.json
 	$(PYTHON) $^ -o $@

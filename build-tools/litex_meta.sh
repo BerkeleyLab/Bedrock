@@ -2,30 +2,29 @@
 # It's a monster!
 # Definitely needs network access
 # Expect to start this in a blank directory, where you have write access
-# Probably use a python venv
-# Total disk space consumed: about 474 MB
+# Probably should use a python venv instead of --break-system-packages
+# Total disk space consumed: about 810 MB
 # How to use litex_setup_freeze_repos()?
-set -e
+set -ex
 
 rm -f litex_setup.py
-# Commit a2c2c211c5 is tag: 2023.08, dated 2023-09-14
 # See https://github.com/enjoy-digital/litex
-wget https://raw.githubusercontent.com/enjoy-digital/litex/a2c2c211c56c5d7a6a57/litex_setup.py
-echo "54597b452644db21ecea9081ce9e191a7bd3b5d38610f5e7ccee60cb17d9150d  litex_setup.py" | sha256sum -c
-# patch two lines, to keep picorv32 in "standard" config, and disable auto-update
+wget https://raw.githubusercontent.com/enjoy-digital/litex/cb7527b6a2e731e6e126d34756ba2c1d9fb86f0a/litex_setup.py
+echo "4ea71b4b48e2312a5b326c71081f5071616aee5be660df12b510eaf70d33ffc8 litex_setup.py" | sha256sum -c
+# patch one line to disable auto-update
 patch litex_setup.py << EOT
-149c149
-< standard_repos.remove("pythondata-cpu-picorv32")
----
-> # standard_repos.remove("pythondata-cpu-picorv32")
-447c447
+1183c1183
 <     if not args.dev:
 ---
 >     if False and not args.dev:
 EOT
-echo "d77081080f0c5109adc92d2730145228cb19633de7f2ff50ca3a4ec0cb341532  litex_setup.py" | sha256sum -c
 
 # Now that we're quite sure we have the litex_setup we want,
 # go ahead and run it.
-python3 litex_setup.py --init --update --tag 2023.08 --install --config standard
+python3 litex_setup.py --init --update --tag 2025.08 --config standard
+cd pythondata-software-picolibc && git checkout 2025.08 && git submodule update --init --recursive && cd ..
+python3 litex_setup.py install --break-system-packages
+git clone https://github.com/litex-hub/pythondata-cpu-picorv32.git
+cd pythondata-cpu-picorv32 && git checkout 2025.08 && PYTHONPATH=. pip3 install --no-build-isolation --break-system-packages -e . && cd ..
+
 echo "DONE"

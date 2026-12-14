@@ -58,12 +58,15 @@ vpath %.v $(DSP_DIR) $(HOMELESS_DIR) $(SERIAL_IO_DIR)
 vpath %.eps ..
 
 all: crc_selfcheck_check derive_check crc8e_guts_check udp_port_cam_check
-all: scanner_check hack_icmp_cksum_check rtefi_pipe_check hw_test_tb
+all: scanner_check hack_icmp_cksum_check rtefi_pipe_check
 all: hello_check speed_test_check mem_gateway_check spi_flash_check
-all: Vrtefi_blob Vhw_test Vmem_gateway_check Vcluster udprtx
+all: Vmem_gateway_check Vcluster udprtx
 all: test_tx_check precog_check mac_subset_check
 all: sp605_gmii_test_tb kc705_gmii_test_tb ac701_rgmii_test_tb badge_trace_tb
-all: rtefi_live lb_timing_demo.vcd cluster_run_check
+all: lb_timing_demo.vcd cluster_run_check
+# the following tests depend on the semi-portable tap_alloc C module
+all: hw_test_tb Vrtefi_blob Vhw_test rtefi_live
+# the following needs xvfb-run and gtkwave
 # all: lb_timing_demo.pdf
 
 # Packet Badger synthesizable code
@@ -109,9 +112,8 @@ crc8e_guts_check: crc8e_guts_y.v crc8e_guts.v
 # pcap2v for using pcap files; not part of the main testing path,
 # and therefore not part of the default build.
 # apt-get install libpcap-dev
-pcap2v: crc32.o
-CFLAGS_pcap2v = -D_DEFAULT_SOURCE
-LDLIBS_pcap2v = -l pcap
+pcap2v: pcap2v.o crc32.o
+	$(CC) -o $@ $^ -l pcap
 
 # =====
 # VPI module support for live testing
@@ -218,13 +220,13 @@ hw_test_yosys.json: hw_test_skin.v $(HW_TEST_V)
 # experimental bitfiles, not for hardware
 # summarizes fabric footprints based on XST synthesizing for Spartan-6
 bits: scanner.bit construct.bit xformer.bit ethernet_crc_add.bit udp_port_cam_wrap.bit rtefi_blob.bit
-	cd _xilinx && for f in $(basename $^); do echo $$f; grep "Slice LUT" $${f}_map.mrp; done
+	cd _xilinx && for f in $(basename $^); do echo $$f; grep -E "of Slice LUT|of RAMB" $${f}_map.mrp; done
 scanner.bit: ones_chksum.v udp_port_cam.v crc8e_guts.v reg_tech_cdc.v
 construct.bit: ones_chksum.v construct_tx_table.v
 xformer.bit: hack_icmp_cksum.v reg_delay.v
 ethernet_crc_add.bit: crc8e_guts.v
 udp_port_cam_wrap.bit: udp_port_cam.v
-rtefi_blob.bit: $(RTEFI_V)
+rtefi_blob.bit: $(RTEFI_V) rtefi_blob.ucf
 
 # =====
 # Make a bitfile for an SP605 with Xilinx XST
@@ -240,7 +242,8 @@ sp605_gmii_test_iobs: sp605_gmii_test.bit
 # =====
 # Make a bitfile for a KC705 with Xilinx Vivado
 # first just a syntax check (kc705_gmii_test.v is empty)
-SYNTH_SOURCE_KC705 = gmii_hw_test.v $(HW_TEST_V) kc705/gmii_clock_handle.v $(FPGA_FAMILY_DIR)/xilinx/xilinx7_clocks.v
+SYNTH_SOURCE_7SERIES = $(HW_TEST_V) kc705/gmii_clock_handle.v $(FPGA_FAMILY_DIR)/xilinx/xilinx7_clocks.v
+SYNTH_SOURCE_KC705 = gmii_hw_test.v $(SYNTH_SOURCE_7SERIES)
 kc705_gmii_test_tb: $(SYNTH_SOURCE_KC705) kc705/ODDR.v kc705/BUFG.v kc705/IBUFGDS.v kc705/MMCME2_BASE.v
 kc705_gmii_test.d: $(SYNTH_SOURCE_KC705) kc705/kc705_gmii.xdc
 	echo $^ | tr ' ' '\n' > $@
@@ -251,7 +254,7 @@ kc705_gmii_test.bit: kc705_gmii_test.tcl kc705_gmii_test.d badger.tcl $(SYNTH_SO
 # =====
 # Make bitfiles for AC701 with both Xilinx XST and Xilinx Vivado
 # first just a syntax check (ac701_rgmii_test.v is empty)
-SYNTH_SOURCE_AC701 = rgmii_hw_test.v $(SYNTH_SOURCE_KC705) gmii_to_rgmii.v
+SYNTH_SOURCE_AC701 = rgmii_hw_test.v $(SYNTH_SOURCE_7SERIES) gmii_to_rgmii.v
 ac701_rgmii_test_tb: $(SYNTH_SOURCE_AC701) kc705/ODDR.v kc705/BUFG.v kc705/IBUFGDS.v kc705/MMCME2_BASE.v $(patsubst %, $(FPGA_FAMILY_DIR)/xilinx/%.v, BUFIO BUFR IBUF IDDR OBUF)
 ac701_rgmii_test.bit: $(SYNTH_SOURCE_AC701) ac701/ac701_rgmii.ucf
 	PART=xc7a200t-fbg676-2 $(ISE_SYNTH) $(notdir $(basename $<)) $^
@@ -269,6 +272,14 @@ marblem_rgmii_test.d: $(SYNTH_SOURCE_MARBLEM) marble/marblem_rgmii.xdc
 marblem_rgmii_vtest.bit: marblem_rgmii_test.tcl marblem_rgmii_test.d badger.tcl $(SYNTH_SOURCE_MARBLEM) marble/marblem_rgmii.xdc
 	$(SYNTH_VIVADO) $<
 	mv _xilinx/marblem_rgmii_test.runs/impl_1/rgmii_hw_test.bit $@
+
+# =====
+SYNTH_SOURCE_OBSIDIAN = rgmii_hw_test.v gmii_to_rgmii.v $(HW_TEST_V) marble/gmii_clock_handle.v $(FPGA_FAMILY_DIR)/xilinx/xilinx7_clocks.v
+obsidian_rgmii_test.d: $(SYNTH_SOURCE_OBSIDIAN) obsidian/obsidian_rgmii.xdc
+	echo $^ | tr ' ' '\n' > $@
+obsidian_rgmii_vtest.bit: obsidian_rgmii_test.tcl obsidian_rgmii_test.d badger.tcl $(SYNTH_SOURCE_OBSIDIAN) obsidian/obsidian_rgmii.xdc
+	$(SYNTH_VIVADO) $<
+	mv _xilinx/obsidian_rgmii_test.runs/impl_1/rgmii_hw_test.bit $@
 
 # =====
 # On-line test using Icarus and Linux's tun/tap feature
@@ -337,7 +348,7 @@ $(LB_DEMO_JSON): $(LB_STATIC_JSON) $(LB_SCALAR_JSON)
 	$(PYTHON) $(BEDROCK_BUILD_TOOLS)/merge_json.py -o $@ -i $^
 
 fake_config_romx.v: $(LB_DEMO_JSON)
-	$(PYTHON) $(BEDROCK_BUILD_TOOLS)/build_rom.py --mod_prefix fake_ -j $^ -v $@
+	$(PYTHON) -m leep.build_rom --mod_prefix fake_ -j $^ -v $@
 
 CLEAN += $(LB_DEMO_JSON)
 CLEAN += $(LB_SCALAR_JSON)
