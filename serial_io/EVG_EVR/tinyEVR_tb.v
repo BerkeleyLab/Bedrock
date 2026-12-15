@@ -27,6 +27,7 @@ module tinyEVR_tb;
 parameter TIMESTAMP_WIDTH = 64;
 parameter ACTION_WIDTH    = 4;
 parameter EVSTROBE_COUNT  = 126;
+parameter NOMINAL_CLK_RATE = 250;
 
 parameter EVCODE_SHIFT_ZERO     = 8'h70;
 parameter EVCODE_SHIFT_ONE      = 8'h71;
@@ -41,28 +42,37 @@ reg          evrClk = 1;
 reg   [15:0] evrRxWord = 16'hx;
 reg    [1:0] evrCharIsK = 2'hx;
 
-wire                       ppsMarker, timestampValid;
-wire                       ppsMarker_s, timestampValid_s;
+wire                       ppsMarker, timestampValid, timestampHAValid;
+wire                       ppsMarker_s, timestampValid_s, timestampHAValid_s;
 wire [TIMESTAMP_WIDTH-1:0] timestamp, timestamp_s;
+wire [TIMESTAMP_WIDTH-1:0] timestampHA, timestampHA_s;
 wire               [EVSTROBE_COUNT:1] evStrobe;
 wire    [ACTION_WIDTH-1:0] action;
 
-tinyEVR #(.EVSTROBE_COUNT(EVSTROBE_COUNT))
+tinyEVR #(
+    .EVSTROBE_COUNT(EVSTROBE_COUNT),
+    .NOMINAL_CLK_RATE(NOMINAL_CLK_RATE))
   tinyEVR (.evrRxClk(evrClk),
            .evrRxWord(evrRxWord),
            .evrCharIsK(evrCharIsK),
            .ppsMarker(ppsMarker),
            .timestampValid(timestampValid),
            .timestamp(timestamp),
+           .timestampHAValid(timestampHAValid),
+           .timestampHA(timestampHA),
            .evStrobe(evStrobe));
 
-smallEVR #(.ACTION_WIDTH(ACTION_WIDTH))
+smallEVR #(
+    .ACTION_WIDTH(ACTION_WIDTH),
+    .NOMINAL_CLK_RATE(NOMINAL_CLK_RATE))
   smallEVR (.evrRxClk(evrClk),
            .evrRxWord(evrRxWord),
            .evrCharIsK(evrCharIsK),
            .ppsMarker(ppsMarker_s),
            .timestampValid(timestampValid_s),
            .timestamp(timestamp_s),
+           .timestampHAValid(timestampHAValid_s),
+           .timestampHA(timestampHA_s),
            .action(action),
            .sysClk(sysClk),
            .sysActionWriteEnable(sysActionWriteEnable),
@@ -74,6 +84,20 @@ always begin
 end
 always begin
     #4 evrClk <= !evrClk;
+end
+
+// PPS generation
+localparam PPS_COUNTER_WIDTH = $clog2(NOMINAL_CLK_RATE+1)+1;
+reg [PPS_COUNTER_WIDTH-1:0] ppsCounter = NOMINAL_CLK_RATE;
+wire ppsCounterDone = ppsCounter[PPS_COUNTER_WIDTH-1];
+
+always @(posedge evrClk) begin
+    if(ppsCounterDone) begin
+        ppsCounter <= NOMINAL_CLK_RATE-2;
+    end
+    else begin
+        ppsCounter <= ppsCounter - 1;
+    end
 end
 
 integer i;
@@ -92,24 +116,43 @@ begin
     setAction(EVCODE_SECONDS_MARKER, 4'b0010);
     setAction(8'hBC, 4'b1111);
     #40 ;
+
+    wait (ppsCounterDone);
     sendEvent(EVCODE_SECONDS_MARKER);
     check(32'h00000000);
+    checkHA(32'h00000000);
+
+    // Start checking from now on
     #100 ;
     sendSeconds(32'h12345678);
-    #100 ;
+    wait (ppsCounterDone);
     sendEvent(EVCODE_SECONDS_MARKER);
     check(32'h12345678);
-    #200 ;
+    checkHA(32'h12345678);
+
+    #100 ;
+    sendSeconds(32'h12345679);
+    wait (ppsCounterDone);
     sendEvent(EVCODE_SECONDS_MARKER);
     check(32'h12345679);
-    #200 ;
-    sendSeconds(32'h12345678);
+    checkHA(32'h12345679);
+
     #100 ;
-    sendSeconds(32'h12345678);
-    #100 ;
+    sendSeconds(32'h1234567A);
+    wait (ppsCounterDone);
     sendEvent(EVCODE_SECONDS_MARKER);
     check(32'h1234567A);
+    checkHA(32'h1234567A);
+
+    #100 ;
+    sendSeconds(32'h1234567B);
+    wait (ppsCounterDone);
+    sendEvent(EVCODE_SECONDS_MARKER);
+    check(32'h1234567B);
+    checkHA(32'h1234567B);
+
     #1000 ;
+
     if (fail) begin
       $display("FAIL");
       $stop(0);
@@ -165,17 +208,31 @@ task sendEvent;
         evrRxWord[7:0] = 8'h00;
         evrCharIsK = 2'bx0;
     end
-    @(posedge evrClk) ;
+    end
+endtask
+
+task checkRaw;
+    input [31:0] arg;
+    input HA;
+    reg [31:0] seconds;
+    begin
+    seconds = HA? timestampHA[32+:32] : timestamp[32+:32];
+    $display("%s %x %x %s", HA? "HA":"Normal", arg, seconds, (arg == seconds) ? " OK" : "BAD");
+    if (arg != seconds) fail = 1;
     end
 endtask
 
 task check;
     input [31:0] arg;
-    reg [31:0] seconds;
     begin
-    seconds = timestamp[32+:32];
-    $display("%x %x %s", arg, seconds, (arg == seconds) ? " OK" : "BAD");
-    if (arg != seconds) fail = 1;
+        checkRaw(arg, 1'b0);
+    end
+endtask
+
+task checkHA;
+    input [31:0] arg;
+    begin
+        checkRaw(arg, 1'b1);
     end
 endtask
 
