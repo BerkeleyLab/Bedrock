@@ -38,7 +38,7 @@ VERILOG_SOURCES += $(DUT).v
 VERILOG_SOURCES += evr_gt_wrapper.v
 VERILOG_SOURCES += timing_core.v
 VERILOG_SOURCES += $(DSP_DIR)/freq_count.v $(DSP_DIR)/freq_gcount.v
-VERILOG_SOURCES += tinyEVR.v evr_ts_cdc.v evrSROC.v
+VERILOG_SOURCES += tinyEVR.v evr_ts_cdc.v evrSROC.v todReceiver.v
 VERILOG_SOURCES += $(DSP_DIR)/data_xdomain.v $(DSP_DIR)/flag_xdomain.v $(DSP_DIR)/reg_tech_cdc.v
 
 export PARAM_FCNT_WIDTH := 8
