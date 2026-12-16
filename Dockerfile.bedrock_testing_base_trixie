@@ -57,7 +57,7 @@ RUN git clone https://github.com/ldoolitt/vhd2vl && \
     rm -rf vhd2vl
 
 # Yosys and Verilator are no longer built from source, just included
-# in apt-get list above.  Tested good in Debian Bookworm.
+# in apt-get list above.
 
 # Because we are running inside docker, installing
 # python packages system wide should be ok

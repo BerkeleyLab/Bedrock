@@ -6,8 +6,8 @@
 # directory you're developing in.  Measured execution time is about
 # four minutes on decent hardware (Ryzen 5 PRO 5650GE).
 
-# Can be run as an unprivileged user on a pretty basic Debian Bookworm
-# or Trixie system, or other recent-enough Linux distributions.
+# Can be run as an unprivileged user on a pretty basic Debian Trixie
+# or other recent-enough Linux distributions.
 # apt-get install -y build-essential git iverilog tcl flake8
 # apt-get install -y python3-yaml python3-scipy python3-matplotlib
 # apt-get install -y verilator yosys
@@ -24,7 +24,7 @@
 # those distributions are no longer supported upstream.
 
 # An enhanced set of tests can be selected with "$1" = "more".
-# The additional setup on Debian Bookworm or Trixie isn't so bad:
+# The additional setup on Debian Trixie isn't so bad:
 # apt-get install -y gcc-riscv64-unknown-elf picolibc-riscv64-unknown-elf
 # pip3 install migen==0.9.2
 

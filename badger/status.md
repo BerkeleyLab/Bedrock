@@ -35,11 +35,14 @@ Synthesized by XST 14.7 for Spartan-6:
 This Verilog code is intentionally portable and standards-based.
 It has been tested using:
 
-* verilator 3.900 through 5.032 (including 5.006 in stock Debian 12 bookworm)
-* iverilog 10.1 through 12.0 (including 11.0 in stock Debian 12 bookworm)
-* yosys 0.23 through 0.52 (including 0.23 in stock Debian 12 bookworm)
+* verilator 3.900 through 5.032 (including 5.032 in stock Debian 13 trixie)
+* iverilog 10.1 through 12.0 (including 12.0 in stock Debian 13 trixie)
+* yosys 0.23 through 0.52 (including 0.52 in stock Debian 13 trixie)
 * Xilinx XST 14.7
 * Xilinx Vivado 2015.3, 2017.4, 2018.1, 2020.2
+
+Versions older than those in Debian 13 trixie were last tested in CI with
+Debian 12 bookworm, which was dropped in [MR!277](https://gitlab.lbl.gov/hdl-libraries/bedrock/-/merge_requests/277); they are no longer verified.
 
 All the .eps files here are created with and editable by xcircuit.
 
