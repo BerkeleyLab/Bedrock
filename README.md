@@ -95,6 +95,10 @@ Recommended:
 
 Full list: see [dependencies.txt](dependencies.txt) and [Dockerfile](Dockerfile.bedrock_testing_base_trixie).
 
+CI runs on Debian 13 trixie, which is the supported and tested platform.
+Debian 12 bookworm was dropped from CI after reaching end of regular support;
+it may still work, but is no longer verified.
+
 On contributing
 ===============
 See our first take [here](CONTRIBUTING.md)

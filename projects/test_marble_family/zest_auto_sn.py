@@ -9,7 +9,6 @@
 #   zbar-tools 0.22 in Debina Buster is broken
 #   zbar-tools 0.23.90 in Debian Bullseye is still broken, but at least
 #      includes the zbar.Config.BINARY flag that is used as a workaround below
-# Hope we can get the patch accepted into mainline and then Debian Bookworm.
 
 import sys
 import os
