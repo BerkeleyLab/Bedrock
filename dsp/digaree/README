@@ -107,7 +107,7 @@ Tools needed:
   gtkwave
   python (with sys, re, and numpy modules)
   make
-(tested in turn on Debian Jessie, Stretch, Buster, and Bullseye)
+(tested in turn on Debian Jessie, Stretch, Buster, Bullseye, Bookworm, and Trixie)
 
 Ages ago, I used Xilinx XST 12.1 to test synthesis.
 This is the only non-Free software involved.  All the hard work of this effort
