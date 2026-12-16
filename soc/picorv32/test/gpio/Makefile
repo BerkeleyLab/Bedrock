@@ -7,6 +7,7 @@ BLOCK_RAM_SIZE = 512
 CFLAGS += -DSIMULATION
 SRC_V += memory2_pack.v mpack.v munpack.v picorv32.v pico_pack.v
 SRC_V += gpio_pack.v sfr_pack.v
+SRC_V += reg_tech_cdc.v  # gpio_pack's input synchronizers
 
 all: $(TARGET)_check
 

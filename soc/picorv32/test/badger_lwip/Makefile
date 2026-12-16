@@ -16,6 +16,7 @@ vpath %.csv $(BADGER_DIR)
 #-------------------
 BLOCK_RAM_SIZE = 128000
 SRC_V  += $(TARGET)_tb.v memory_pack.v mpack.v munpack.v picorv32.v pico_pack.v sfr_pack.v gpio_pack.v
+SRC_V += reg_tech_cdc.v  # gpio_pack's input synchronizers
 
 #-------------------
 # Packet badger
