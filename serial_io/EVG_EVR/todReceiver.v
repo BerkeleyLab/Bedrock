@@ -38,6 +38,7 @@ localparam TICKS_WIDTH = TIMESTAMP_WIDTH/2;
 reg [TICKS_WIDTH-1:0] ticks = 0;
 
 // High-accuracy timestamp
+wire [FRACTION_WIDTH-1:0] fraction;
 assign timestampHA = {seconds, fraction};
 // Old-style timestamp, counting ticks. Kept for compatibility
 assign timestamp = {seconds, ticks};
@@ -194,7 +195,7 @@ reg [FRACTION_ACCUMULATOR_WIDTH-1:0] fractionAccumulator;
 wire [FRACTION_ACCUMULATOR_WIDTH:0] nextFractionAccumulator =
                                         fractionAccumulator + fractionIncrement;
 wire fractionOverflow = nextFractionAccumulator[FRACTION_ACCUMULATOR_WIDTH];
-wire [FRACTION_WIDTH-1:0] fraction = fractionAccumulator[FRACTION_ACCUMULATOR_WIDTH-1-:FRACTION_WIDTH];
+assign fraction = fractionAccumulator[FRACTION_ACCUMULATOR_WIDTH-1-:FRACTION_WIDTH];
 
 always @(posedge clk) begin
     if (rst) begin
