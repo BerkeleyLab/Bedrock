@@ -1,0 +1,59 @@
+[dumpfile] "system.vcd"
+[timestart] 0
+[size] 1916 1036
+[pos] -1 -1
+*-30.000000 944000000 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[treeopen] general_tb.
+[treeopen] general_tb.uut.
+[sst_width] 330
+[signals_width] 346
+[sst_expanded] 1
+[sst_vpaned_height] 220
+@800200
+-cpu_bus
+@28
+general_tb.uut.trap
+@22
+general_tb.uut.cpu_inst.picorv32_core.dbg_insn_addr[31:0]
+general_tb.uut.cpu_inst.mem_addr[31:0]
+general_tb.uut.cpu_inst.mem_wstrb[3:0]
+@1000200
+-cpu_bus
+@800200
+-UART0
+@28
+general_tb.uut.uart_inst0.irq_rx_valid
+@22
+general_tb.uut.uart_inst0.urx_tdata[7:0]
+[color] 1
+general_tb.uut.uart_inst0.uart_tx_inst.input_axis_tdata[7:0]
+@28
+[color] 1
+general_tb.uart_tx0
+@1000200
+-UART0
+@800200
+-lb
+@28
+general_tb.uut.lb_bridge_inst.mem_ready
+@22
+general_tb.uut.lb_addr[19:0]
+general_tb.uut.lb_data[31:0]
+general_tb.uut.lb_rdata[31:0]
+@28
+general_tb.uut.lb_read
+general_tb.uut.lb_write
+@1000200
+-lb
+@800201
+-pwm
+@29
+general_tb.uut.led_b
+general_tb.uut.led_g
+general_tb.uut.led_r
+@23
+general_tb.uut.pwm_inst.cnt[15:0]
+@1000201
+-pwm
+[pattern_trace] 1
+[pattern_trace] 0
