@@ -45,6 +45,7 @@ include:
   - local: .gitlab/ci/comms_top.gitlab-ci.yml
   - local: .gitlab/ci/dsp.gitlab-ci.yml
   - local: .gitlab/ci/marble_family.gitlab-ci.yml
+  - local: .gitlab/ci/modbus.gitlab-ci.yml
   - local: .gitlab/ci/swap_gitid.gitlab-ci.yml
   - local: .gitlab/ci/cdc_check.gitlab-ci.yml
   - local: .gitlab/ci/localbus.gitlab-ci.yml
