@@ -1,0 +1,42 @@
+[dumpfile] "system.vcd"
+[timestart] 111100000
+[size] 1916 1036
+[pos] -1 -1
+*-26.000000 397300000 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[treeopen] general_tb.
+[treeopen] general_tb.uut.
+[treeopen] general_tb.uut.uart_inst1.
+[treeopen] general_tb.uut.uart_inst1.uart_inst1.
+[sst_width] 330
+[signals_width] 346
+[sst_expanded] 1
+[sst_vpaned_height] 330
+@28
+general_tb.uut.trap
+@22
+general_tb.uut.cpu_inst.picorv32_core.dbg_insn_addr[31:0]
+@800200
+-UART0
+@28
+general_tb.uut.uart_inst0.irq_rx_valid
+@22
+general_tb.uut.uart_inst0.urx_tdata[7:0]
+[color] 1
+general_tb.uut.uart_inst0.uart_tx_inst.input_axis_tdata[7:0]
+@1000200
+-UART0
+@800200
+-UART1
+@28
+general_tb.uut.M_RE_N
+general_tb.uut.M_RXD
+general_tb.uut.M_DE
+general_tb.uut.M_TXD
+@1000200
+-UART1
+@28
+general_tb.uut.uart_inst1.uart_inst1.uart_rx_inst.output_axis_tvalid
+@23
+general_tb.uut.uart_inst1.uart_inst1.uart_rx_inst.output_axis_tdata_reg[7:0]
+[pattern_trace] 1
+[pattern_trace] 0
