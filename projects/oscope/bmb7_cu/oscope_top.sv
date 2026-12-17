@@ -78,10 +78,10 @@ assign bmb7_U7_clkout = sim_sys_clk;
 assign bmb7_U7_clk4xout = sim_sys_clk;
 
 // Register forces from Verilator to avoid cycle glitches
-reg [7:0] p_50006_word_k7tos6_r, p_50006_word_s6tok7_r;
-reg p_50006_tx_available_r, p_50006_tx_complete_r;
-reg p_50006_rx_available_r, p_50006_rx_complete_r;
-reg p_50006_word_read_r;
+reg [7:0] p_50006_word_k7tos6_r /*verilator public_flat_rd*/, p_50006_word_s6tok7_r /*verilator public_flat_rw*/;
+reg p_50006_tx_available_r /*verilator public_flat_rd*/, p_50006_tx_complete_r /*verilator public_flat_rd*/;
+reg p_50006_rx_available_r /*verilator public_flat_rw*/, p_50006_rx_complete_r /*verilator public_flat_rw*/;
+reg p_50006_word_read_r /*verilator public_flat_rw*/;
 reg p_50007_word_read_r;
 
 always @(posedge lb_clk) begin
