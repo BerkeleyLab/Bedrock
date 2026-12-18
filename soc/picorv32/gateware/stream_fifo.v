@@ -39,6 +39,7 @@ generate
 			.dw(DW+1), .aw(AW)
 		) stream_tx_i (
 			.clk(clk),
+			.rst(1'b0),
 			.din({d_in, d_in_last}),
 			.we(d_in_valid),
 			.dout({d_out, d_out_last_i}),
