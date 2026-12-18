@@ -285,7 +285,7 @@ always @(posedge clk) begin
         end
 
         if(evCodeValid &&
-            (evCode == EVCODE_SHIFT_ZERO) || (evCode == EVCODE_SHIFT_ONE)) begin
+            ((evCode == EVCODE_SHIFT_ZERO) || (evCode == EVCODE_SHIFT_ONE))) begin
             // Shift in another bit of upcoming seconds
             bitsLeft <= bitsLeft - 1;
             if (enoughBits)
