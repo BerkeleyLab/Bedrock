@@ -120,6 +120,14 @@ make -C projects/test_marble_family/i2c tests
 make -C projects/test_marble_family all net_slave_check
 make -C projects/test_marble_family/pps_lock
 
+## modbus_test
+# optional, since it requires a riscv toolchain
+if [ "$1" = "more" ]; then
+make -C projects/modbus_mockup/test_client
+make -C projects/modbus_mockup/test_array_map
+make -C projects/modbus_mockup/test_reg_map
+fi
+
 ## oscope_top_test
 # optional, since it requires migen (not in Debian)
 if [ "$1" = "more" ]; then

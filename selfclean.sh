@@ -16,6 +16,9 @@ make -C build-tools/make-demo spotless
 make -C projects/test_marble_family/i2c clean
 make -C projects/test_marble_family/pps_lock clean
 make -C projects/test_marble_family clean
+make -C projects/modbus_mockup/test_client clean
+make -C projects/modbus_mockup/test_array_map clean
+make -C projects/modbus_mockup/test_reg_map clean
 make -C projects/oscope/bmb7_cu clean
 make -C peripheral_drivers clean
 make -C peripheral_drivers/idelay_scanner clean
