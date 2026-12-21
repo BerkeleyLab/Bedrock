@@ -161,6 +161,14 @@ to assemble a transmit packet and send it over the link. As a result, the input 
 must be presented at a low enough rate, if dropped data elements are to be avoided.</p>
 <ul>
 <li><p>tx_transmit_en - Enables data transmission. Can be held high throughout.</p></li>
+<li><p>tx_location - ID of this transmitter, sent in every packet. Used for debug.</p></li>
+<li><p>tx_status - 10 user-defined status bits sent in every packet. Only transmitted when the</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">module</span> <span class="ow">is</span> <span class="n">built</span> <span class="k">with</span> <span class="n">TX_GATEWARE_TYPE</span> <span class="o">=</span> <span class="mi">2</span><span class="p">;</span> <span class="n">otherwise</span> <span class="n">sent</span> <span class="k">as</span> <span class="n">zero</span><span class="o">.</span> <span class="n">Intended</span>
+<span class="k">for</span> <span class="n">slowly</span> <span class="n">changing</span> <span class="n">flags</span> <span class="ow">and</span> <span class="n">should</span> <span class="n">be</span> <span class="n">changed</span> <span class="n">infrequently</span><span class="p">,</span> <span class="n">since</span> <span class="n">it</span> <span class="ow">is</span> <span class="ow">not</span>
+<span class="n">fully</span> <span class="n">synchronized</span> <span class="n">into</span> <span class="n">the</span> <span class="n">transceiver</span> <span class="n">clock</span> <span class="n">domain</span><span class="o">.</span>
+</pre></div>
+</div>
+</li>
 <li><p>tx_valid{0,1} - Qualifies tx_data{0,1} as valid and causes it to be latched internally and</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">transmitted</span> <span class="n">on</span> <span class="n">the</span> <span class="nb">next</span> <span class="n">packet</span><span class="o">.</span>
 </pre></div>

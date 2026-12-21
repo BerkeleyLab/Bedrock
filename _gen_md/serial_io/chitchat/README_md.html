@@ -147,7 +147,7 @@ conceivably be run at different rates or over a different medium.</p>
 <td><p>PROTOCOL_CAT[3:0], PROTOCOL_VER[3:0], COMMA[7:0]</p></td>
 </tr>
 <tr class="row-odd"><td><p>1</p></td>
-<td><p>GATEWARE_TYPE[2:0], TX_LOCATION[2:0], RESERVED[9:0]</p></td>
+<td><p>GATEWARE_TYPE[2:0], TX_LOCATION[2:0], TX_STATUS[9:0]</p></td>
 </tr>
 <tr class="row-even"><td><p>2</p></td>
 <td><p>REVISION_ID[31:16]</p></td>
@@ -178,6 +178,14 @@ conceivably be run at different rates or over a different medium.</p>
 </tr>
 </tbody>
 </table>
+<section id="status-bits">
+<h4>Status bits<a class="headerlink" href="#status-bits" title="Link to this heading"></a></h4>
+<p>TX_STATUS carries 10 user-defined status bits, driven by the <code class="docutils literal notranslate"><span class="pre">tx_status</span></code> input.
+They are only sent when the transmitter is built with <code class="docutils literal notranslate"><span class="pre">TX_GATEWARE_TYPE</span> <span class="pre">==</span> <span class="pre">2</span></code>.
+For all other gateware types the bits are sent as zero, so it is backward compatible.</p>
+<p>The status bits are covered by the frame CRC like the rest of the packet.
+<code class="docutils literal notranslate"><span class="pre">tx_status</span></code> is meant for slowly changing flags and should not be updated often.</p>
+</section>
 </section>
 <section id="link-up-detection">
 <h3>Link Up detection<a class="headerlink" href="#link-up-detection" title="Link to this heading"></a></h3>
