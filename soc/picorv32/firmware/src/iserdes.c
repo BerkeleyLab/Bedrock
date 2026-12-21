@@ -3,6 +3,18 @@
 #include "print.h"
 #include "settings.h"
 
+// dq is a snapshot of the lanes, taken every 16 ISERDES clock cycles and
+// crossed to the CPU's clock (iserdes_pack.v). Waiting for two more snapshots
+// makes the one read later than this call, so later than a delay or bitslip
+// just written. The wait is bounded, in case the ISERDES clock is not running.
+uint8_t iserdes_get_dq(uint32_t base) {
+    uint8_t n0 = GET_REG8(base + BYTE_SNAP_CNT);
+    for (int i = 0; i < 1000; i++)
+        if ((uint8_t)(GET_REG8(base + BYTE_SNAP_CNT) - n0) >= 2)
+            break;
+    return GET_REG8(base + BYTE_ISERDES_DQ);
+}
+
 // Scan whole range, find edges, set center of the eye
 // return align status
 bool iserdes_center_idelay(uint32_t base, uint8_t pattern) {

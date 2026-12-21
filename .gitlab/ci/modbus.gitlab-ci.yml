@@ -1,0 +1,10 @@
+modbus_test:
+  extends: .build-matrix
+  image: $IMAGE
+  before_script:
+    - cd projects/modbus_mockup
+  stage: test
+  script:
+    - make -C test_client
+    - make -C test_array_map
+    - make -C test_reg_map

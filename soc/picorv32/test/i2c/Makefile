@@ -6,6 +6,7 @@ BLOCK_RAM_SIZE = 4500
 
 SRC_V  = memory_pack.v mpack.v munpack.v picorv32.v pico_pack.v
 SRC_V += sfr_pack.v gpio_pack.v gpioz_pack.v I2C_model.v
+SRC_V += reg_tech_cdc.v  # gpio_pack's input synchronizers
 OBJS   = startup.o timer.o i2c_soft.o print.o
 
 CFLAGS   += -ffunction-sections
