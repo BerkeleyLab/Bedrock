@@ -26,6 +26,11 @@ to assemble a transmit packet and send it over the link. As a result, the input 
 must be presented at a low enough rate, if dropped data elements are to be avoided.
 
 * tx_transmit_en - Enables data transmission. Can be held high throughout.
+* tx_location - ID of this transmitter, sent in every packet. Used for debug.
+* tx_status - 10 user-defined status bits sent in every packet. Only transmitted when the
+             module is built with TX_GATEWARE_TYPE = 2; otherwise sent as zero. Intended
+             for slowly changing flags and should be changed infrequently, since it is not
+             fully synchronized into the transceiver clock domain.
 * tx_valid{0,1} - Qualifies tx_data{0,1} as valid and causes it to be latched internally and
              transmitted on the next packet.
 * rx_valid - Signals that valid return data is present in rx_data{0,1} and ready to be sampled

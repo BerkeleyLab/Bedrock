@@ -22,7 +22,7 @@ Each packet consists of 11x 16-bit words, 4 of which contain the 64-bit of paylo
 | Word  |        |
 | ----: | :----- |
 | 0     | PROTOCOL_CAT[3:0], PROTOCOL_VER[3:0], COMMA[7:0]    |
-| 1     | GATEWARE_TYPE[2:0], TX_LOCATION[2:0], RESERVED[9:0] |
+| 1     | GATEWARE_TYPE[2:0], TX_LOCATION[2:0], TX_STATUS[9:0] |
 | 2     | REVISION_ID[31:16] |
 | 3     | REVISION_ID[15:0] |
 | 4     | TX_DATA0[31:16] |
@@ -32,6 +32,15 @@ Each packet consists of 11x 16-bit words, 4 of which contain the 64-bit of paylo
 | 8     | TX_FRAME_COUNT[15:0] |
 | 9     | TX_LOOPBACK_FRAME_COUNT[15:0] |
 | 10    | CRC_CHECKSUM[15:0] |
+
+### Status bits
+
+TX_STATUS carries 10 user-defined status bits, driven by the `tx_status` input.
+They are only sent when the transmitter is built with `TX_GATEWARE_TYPE == 2`.
+For all other gateware types the bits are sent as zero, so it is backward compatible.
+
+The status bits are covered by the frame CRC like the rest of the packet.
+`tx_status` is meant for slowly changing flags and should not be updated often.
 
 ## Link Up detection
 
